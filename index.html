@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a1a">
+<meta name="description" content="AI Creator Studio for scripts, SEO, thumbnails, music and video planning.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>AI Creator Studio V5</title>
+<style>
+:root{--bg:#0a0a1a;--panel:#14142e;--panel2:#1b1b3b;--line:#303052;--gold:#f5c518;--purple:#8b5cf6;--muted:#aaaac8;--green:#00c853}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:84px}
+header{position:sticky;top:0;z-index:10;background:#0a0a1af2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:950;font-size:19px;letter-spacing:.2px}.logo span{color:var(--gold)}.version{font-size:10px;background:var(--green);padding:4px 8px;border-radius:8px;font-weight:900}.active-badge{font-size:11px;background:var(--purple);padding:7px 10px;border-radius:20px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.channels{display:flex;gap:10px;overflow-x:auto;padding:14px 16px;scrollbar-width:thin}.channel{flex:0 0 235px;background:var(--panel);border:2px solid transparent;border-radius:16px;padding:14px;cursor:pointer}.channel.active{border-color:var(--gold);background:#202044}.channel p,.muted{color:var(--muted);font-size:12px;line-height:1.45}.channel small{display:inline-block;background:#29294b;padding:4px 8px;border-radius:10px;color:#ddd}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 16px}.stat{background:linear-gradient(135deg,#1e1e40,#2a1a5e);padding:13px 5px;border-radius:14px;text-align:center}.stat b{display:block;color:var(--gold);font-size:23px}.stat span{font-size:11px;color:var(--muted)}
+h2{font-size:17px;margin:22px 16px 10px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:0 16px;max-width:950px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 16px}.tool{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;cursor:pointer;min-height:120px}.tool:active,.channel:active{transform:scale(.99)}.tool .emoji{font-size:27px}.tool h3{font-size:14px;margin:7px 0 4px}.tool p{font-size:11px;color:var(--muted);line-height:1.4;margin:0}
+input,select,textarea{width:100%;background:#0f0f25;border:1px solid var(--line);color:white;padding:12px;border-radius:11px;margin:0 0 10px;font:inherit;font-size:14px;outline:none}textarea{resize:vertical;min-height:84px}input:focus,select:focus,textarea:focus{border-color:var(--purple)}
+.row{display:flex;gap:9px}.row>*{min-width:0;flex:1}.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:850;cursor:pointer;font-size:13px}.primary{width:100%;background:linear-gradient(90deg,var(--purple),var(--gold));color:#090914}.gold{background:var(--gold);color:#111}.green{background:var(--green);color:#06150a}.purple{background:var(--purple);color:white}.dark{background:#29294b;color:white}.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.output{display:none;margin-top:14px}.output pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:13px;background:#0c0c20;border:1px solid var(--line);padding:13px;border-radius:12px;max-height:440px;overflow:auto}
+.project{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:14px;margin:10px 16px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}.project h3{font-size:14px;margin:0 0 5px}.project p{font-size:11px;color:var(--muted);margin:0;line-height:1.45}.project-actions{display:flex;gap:6px;flex-shrink:0}.project-actions button{border:0;border-radius:8px;padding:7px 9px;background:#29294b;color:white}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#12122a;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 0 calc(9px + env(safe-area-inset-bottom));z-index:20}.bottom button{background:none;border:0;color:var(--muted);font-size:10px;cursor:pointer}.bottom b{display:block;font-size:19px;margin-bottom:2px}.bottom button.active{color:var(--gold)}
+#toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;padding:10px 16px;border-radius:22px;font-size:12px;font-weight:800;display:none;z-index:50;max-width:90%;text-align:center}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin:8px 0 0}.section{scroll-margin-top:80px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}.panel{margin-left:auto;margin-right:auto}.channels{justify-content:center}.channel{flex-basis:260px}}
+</style>
+</head>
+<body>
+<header><div class="logo">AI CREATOR <span>STUDIO</span></div><div style="display:flex;align-items:center;gap:7px"><button id="installBtn" class="version" style="border:0;color:#fff;cursor:pointer" hidden>INSTALL APP</button><span class="version">V5</span><span class="active-badge" id="activeBadge">Nippon Star TV</span></div></header>
+<div class="channels" id="channels"></div>
+<div class="stats"><div class="stat"><b id="totalProjects">0</b><span>Total Projects</span></div><div class="stat"><b id="todayProjects">0</b><span>Today</span></div><div class="stat"><b>3</b><span>Channels</span></div></div>
+<h2 class="section">🤖 Gemini AI Connection</h2>
+<div class="panel">
+ <div class="row" style="align-items:center"><div style="font-weight:800">AI service status</div><div id="aiStatus" class="active-badge" style="background:#555">Not tested</div></div>
+ <p class="note">Gemini API key محفوظ طریقے سے Netlify کے server پر رکھی جاتی ہے۔ اسے اس HTML فائل میں نہ لکھیں۔</p>
+ <button class="btn green" style="width:100%;margin-top:10px" onclick="testGemini()">🔌 Test Gemini Connection</button>
+ <p class="note">اگر ٹیسٹ ناکام ہو تو Netlify میں GEMINI_API_KEY environment variable چیک کریں اور دوبارہ deploy کریں۔</p>
+</div>
+
+<h2 class="section" id="writer">✨ AI Script Writer</h2>
+<div class="panel">
+<input id="sTopic" placeholder="Enter video topic / موضوع لکھیں">
+<div class="row"><select id="sLang"><option>Japanese</option><option>English</option><option>Urdu</option><option>Hindi</option><option>Urdu + English</option></select><select id="sDur"><option value="5">5 Minutes</option><option value="10" selected>10 Minutes</option><option value="15">15 Minutes</option><option value="20">20 Minutes</option></select></div>
+<select id="sStyle"><option>Informative / Documentary</option><option>Emotional / Storytelling</option><option>Funny / Entertainment</option><option>Islamic / Devotional</option><option>Music / Lyrics Style</option></select>
+<button class="btn primary" onclick="generate('script')">✨ GENERATE SCRIPT PLAN</button>
+<div class="output" id="scriptOutput"><pre id="scriptText"></pre><div class="btnrow"><button class="btn gold" onclick="copyOutput('scriptText')">📋 Copy</button><button class="btn green" onclick="downloadOutput('scriptText','script')">⬇ Download TXT</button><button class="btn purple" onclick="saveOutput('scriptText','Script')">💾 Save Project</button></div></div>
+<p class="note">Gemini AI سے مکمل اسکرپٹ تیار کریں۔ اہم خبروں، ناموں اور تاریخوں کی اشاعت سے پہلے خود تصدیق کریں۔</p>
+</div>
+
+<h2>🎬 Creator Tools</h2>
+<div class="grid">
+<div class="tool" onclick="go('writer')"><div class="emoji">📝</div><h3>AI Script Writer</h3><p>Video outline, hook, sections and voiceover notes.</p></div>
+<div class="tool" onclick="go('seo')"><div class="emoji">🔍</div><h3>SEO Studio</h3><p>Titles, description, tags and hashtags.</p></div>
+<div class="tool" onclick="go('thumbnail')"><div class="emoji">🖼️</div><h3>Thumbnail Studio</h3><p>AI image-generation prompt in 16:9.</p></div>
+<div class="tool" onclick="go('music')"><div class="emoji">🎵</div><h3>Music Studio</h3><p>Original lyrics concept and music prompt.</p></div>
+<div class="tool" onclick="go('video')"><div class="emoji">🎥</div><h3>Video Production</h3><p>Scene-by-scene visual prompts.</p></div>
+<div class="tool" onclick="go('projects')"><div class="emoji">📁</div><h3>Project Library</h3><p>Save, search, open and delete projects.</p></div>
+</div>
+
+<h2 class="section" id="seo">🔍 SEO Studio</h2>
+<div class="panel">
+<input id="seoTopic" placeholder="Video topic / keyword">
+<input id="seoExtra" placeholder="Optional: celebrity, show, location, key detail">
+<select id="seoLang"><option>Japanese</option><option>English</option><option>Urdu</option><option>Hindi</option></select>
+<button class="btn primary" onclick="generate('seo')">GENERATE SEO PACK</button>
+<div class="output" id="seoOutput"><pre id="seoText"></pre><div class="btnrow"><button class="btn gold" onclick="copyOutput('seoText')">📋 Copy</button><button class="btn green" onclick="downloadOutput('seoText','seo-pack')">⬇ Download</button><button class="btn purple" onclick="saveOutput('seoText','SEO Pack')">💾 Save</button></div></div>
+</div>
+
+<h2 class="section" id="thumbnail">🖼️ Thumbnail Studio</h2>
+<div class="panel">
+<input id="thTopic" placeholder="Thumbnail subject / video title">
+<select id="thStyle"><option>Cinematic breaking news</option><option>Japanese TV entertainment</option><option>Emotional music cover</option><option>Islamic devotional</option><option>Clean documentary</option></select>
+<select id="thText"><option value="with">Include short headline text</option><option value="without">No text, no logo, no watermark</option></select>
+<button class="btn primary" onclick="generate('thumbnail')">GENERATE THUMBNAIL PROMPT</button>
+<div class="output" id="thumbnailOutput"><pre id="thumbnailText"></pre><div class="btnrow"><button class="btn gold" onclick="copyOutput('thumbnailText')">📋 Copy</button><button class="btn green" onclick="downloadOutput('thumbnailText','thumbnail-prompt')">⬇ Download</button><button class="btn purple" onclick="saveOutput('thumbnailText','Thumbnail Prompt')">💾 Save</button></div></div>
+</div>
+
+<h2 class="section" id="music">🎵 Music Studio</h2>
+<div class="panel">
+<input id="mTopic" placeholder="Song theme / عنوان یا موضوع">
+<div class="row"><select id="mLang"><option>Japanese</option><option>Urdu</option><option>Hindi</option><option>English</option></select><select id="mVoice"><option>Male vocal</option><option>Female vocal</option><option>Duet</option></select></div>
+<select id="mMood"><option>Sad and emotional</option><option>Romantic and dreamy</option><option>Peaceful devotional</option><option>Hopeful and uplifting</option><option>Energetic pop</option></select>
+<button class="btn primary" onclick="generate('music')">GENERATE MUSIC PROMPT</button>
+<div class="output" id="musicOutput"><pre id="musicText"></pre><div class="btnrow"><button class="btn gold" onclick="copyOutput('musicText')">📋 Copy</button><button class="btn green" onclick="downloadOutput('musicText','music-prompt')">⬇ Download</button><button class="btn purple" onclick="saveOutput('musicText','Music Prompt')">💾 Save</button></div></div>
+</div>
+
+<h2 class="section" id="video">🎥 Video Production</h2>
+<div class="panel">
+<input id="vTopic" placeholder="Video subject / scene concept">
+<div class="row"><select id="vCount"><option value="5">5 Scenes</option><option value="8" selected>8 Scenes</option><option value="10">10 Scenes</option><option value="15">15 Scenes</option></select><select id="vStyle"><option>Cinematic realistic</option><option>Japanese TV news package</option><option>Anime-inspired original</option><option>Documentary</option><option>Music video</option></select></div>
+<button class="btn primary" onclick="generate('video')">GENERATE SCENE PROMPTS</button>
+<div class="output" id="videoOutput"><pre id="videoText"></pre><div class="btnrow"><button class="btn gold" onclick="copyOutput('videoText')">📋 Copy</button><button class="btn green" onclick="downloadOutput('videoText','video-scenes')">⬇ Download</button><button class="btn purple" onclick="saveOutput('videoText','Video Production')">💾 Save</button></div></div>
+</div>
+
+<h2 class="section" id="create">➕ Create Project</h2>
+<div class="panel">
+<input id="pTitle" placeholder="Project title">
+<div class="row"><select id="pType"><option>Script</option><option>Song / Lyrics</option><option>Naat / Nasheed</option><option>Thumbnail Prompt</option><option>SEO Pack</option><option>Video Production</option><option>Other</option></select><select id="pLang"><option>Japanese</option><option>English</option><option>Urdu</option><option>Hindi</option><option>Urdu + English</option></select></div>
+<textarea id="pDesc" placeholder="Project notes / idea"></textarea><button class="btn primary" onclick="createProject()">＋ CREATE PROJECT</button>
+</div>
+
+<h2 class="section" id="projects">📁 Project Library — <span id="libChannel">Nippon Star TV</span></h2>
+<div style="padding:0 16px"><input id="search" placeholder="🔎 Search projects..." oninput="renderProjects()"></div>
+<div id="projectList"></div>
+<p class="note" style="padding:0 16px">Your projects are stored in this browser on this device. Clearing browser site data may delete them. Export important work as TXT backups.</p>
+
+<nav class="bottom">
+<button class="active" onclick="go('top')"><b>🏠</b>Home</button><button onclick="go('writer')"><b>✨</b>Script</button><button onclick="go('create')"><b>➕</b>Create</button><button onclick="go('projects')"><b>📁</b>Projects</button>
+</nav>
+<div id="toast"></div>
+<script>
+const CHANNELS=[
+{id:'nippon',name:'Nippon Star TV',desc:'Japanese Entertainment, Celebrity News, Dramas',lang:'Japanese / English',emoji:'🇯🇵'},
+{id:'aimusic',name:'Ai Music Studio',desc:'Original Songs, Lyrics, Music Videos',lang:'English / Urdu / Hindi',emoji:'🎵'},
+{id:'noor',name:'Noor E Islam Studio',desc:'Naat Sharif, Nasheed, Islamic Poetry',lang:'Urdu / English',emoji:'🕌'}
+];
+let activeChannel=localStorage.getItem('acs_channel')||'nippon';
+let projects=[];try{projects=JSON.parse(localStorage.getItem('acs_projects')||'[]');if(!Array.isArray(projects))projects=[]}catch(e){projects=[]}
+let lastOutputs={};
+const $=id=>document.getElementById(id);
+function toast(msg){let el=$('toast');el.textContent=msg;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',2400)}
+function channel(){return CHANNELS.find(c=>c.id===activeChannel)||CHANNELS[0]}
+function persist(){try{localStorage.setItem('acs_projects',JSON.stringify(projects));localStorage.setItem('acs_channel',activeChannel)}catch(e){toast('Storage full. Export and remove old projects.')}updateStats()}
+function renderChannels(){$('channels').innerHTML=CHANNELS.map(c=>`<div class="channel ${c.id===activeChannel?'active':''}" data-id="${c.id}"><div style="font-size:27px">${c.emoji}</div><h3>${c.name}</h3><p>${c.desc}</p><small>${c.lang}</small></div>`).join('');document.querySelectorAll('.channel').forEach(el=>el.addEventListener('click',()=>switchChannel(el.dataset.id)));$('activeBadge').textContent=channel().name;$('libChannel').textContent=channel().name}
+function switchChannel(id){activeChannel=id;persist();renderChannels();renderProjects();toast('Channel: '+channel().name)}
+function updateStats(){let own=projects.filter(p=>p.channel===activeChannel);$('totalProjects').textContent=own.length;$('todayProjects').textContent=own.filter(p=>p.day===new Date().toLocaleDateString()).length}
+function go(id){if(id==='top'){window.scrollTo({top:0,behavior:'smooth'});return}$(id)?.scrollIntoView({behavior:'smooth',block:'start'})}
+function getTopic(id){let v=$(id).value.trim();if(!v){toast('Please enter a topic first.');$(id).focus();return null}return v}
+function setOutput(key,text){lastOutputs[key]=text;$(key+'Output').style.display='block';$(key+'Text').textContent=text}
+function generateTemplate(kind){
+ let text='';
+ if(kind==='script'){
+  const topic=getTopic('sTopic');if(!topic)return;
+  const lang=$('sLang').value,dur=+$('sDur').value,style=$('sStyle').value,ch=channel().name;
+  const parts=dur===5?['Opening hook','Background and context','Main point one','Main point two','Key takeaway','Conclusion and call to action']:dur===10?['Opening hook','Introduction and context','Main section 1','Main section 2','Main section 3','Examples and analysis','Audience question','Conclusion']:['Opening hook','Introduction and background','Main section 1','Main section 2','Main section 3','Detailed examples','Expert/context segment','Impact and audience relevance','Key takeaway','Conclusion'];
+  text=`${ch} — SCRIPT DEVELOPMENT DRAFT\nTopic: ${topic}\nLanguage: ${lang} | Target duration: ${dur} minutes\nStyle: ${style}\n\nIMPORTANT EDITORIAL NOTE\nVerify names, dates, figures, quotations and claims using reliable sources before recording. Replace every instruction below with researched facts. Do not present speculation as fact.\n\nOPENING / HOOK\nStart with one compelling, accurate question or verified development about: ${topic}. Explain why viewers should care. Avoid unsupported claims.\n\nWELCOME\n${ch} میں خوش آمدید۔ آج کی ویڈیو کا موضوع ہے: ${topic}۔ اس ویڈیو میں ہم اہم پس منظر، دستیاب معلومات اور اس کے ممکنہ اثرات کو ترتیب سے دیکھیں گے۔\n\nSCRIPT STRUCTURE\n${parts.map((p,i)=>`${i+1}. ${p}\n   - Cover: ${topic}\n   - Add verified facts, dates, examples and context.\n   - Use natural transitions and explain unfamiliar terms.\n   - Suggested section time: approximately ${Math.max(20,Math.floor(dur*60/parts.length))} seconds.`).join('\n\n')}\n\nENDING\nخلاصہ یہ ہے کہ ${topic} کے بارے میں درست معلومات اور مکمل تناظر سمجھنا ضروری ہے۔ آپ کی رائے کیا ہے؟ کمنٹس میں ضرور بتائیں۔ ویڈیو پسند آئے تو لائک اور چینل سبسکرائب کریں۔\n\nVOICEOVER & EDITING NOTES\n- Read naturally at a steady pace; pause between sections.\n- Use relevant licensed or original background music at low volume.\n- Add on-screen names, dates and source credits where appropriate.\n- For a true ${dur}-minute narration, write and time the full spoken copy; this is a structured draft, not a finished ${dur}-minute script.`;
+  setOutput('script',text);return;
+ }
+ if(kind==='seo'){
+  const topic=getTopic('seoTopic');if(!topic)return;const extra=$('seoExtra').value.trim(),lang=$('seoLang').value,ch=channel().name;
+  const title=lang==='Japanese'?`【最新情報】${topic}｜${ch}`:lang==='Urdu'?`${topic} | تازہ ترین معلومات اور مکمل تفصیل`: `${topic} | Latest Updates, Facts & Full Story`;
+  text=`SEO PACK — ${ch}\nTopic: ${topic}\nAdditional context: ${extra||'Add verified names or details if relevant'}\nLanguage: ${lang}\n\nTITLE OPTIONS\n1. ${title}\n2. ${topic} — What You Need to Know\n3. ${topic}: Full Story, Background & Latest Updates\n\nDESCRIPTION\n${topic} کے بارے میں اس ویڈیو میں اہم معلومات، پس منظر اور دستیاب تفصیلات پیش کی گئی ہیں۔ ویڈیو مکمل دیکھیں اور اپنی رائے کمنٹس میں شیئر کریں۔ مزید ویڈیوز کے لیے ${ch} کو سبسکرائب کریں۔\n\nKEYWORDS / TAGS\n${[topic,extra,ch,'latest updates','explained','entertainment news','Japan news','trending topic'].filter(Boolean).join(', ')}\n\nHASHTAGS\n#${ch.replace(/[^a-z0-9]/gi,'')} #${topic.split(/\s+/)[0].replace(/[^a-z0-9]/gi,'')} #LatestNews #Trending\n\nCHECK BEFORE PUBLISHING\nConfirm spelling, current facts, names and dates. Keep title and thumbnail accurate; do not use misleading claims.`;
+  setOutput('seo',text);return;
+ }
+ if(kind==='thumbnail'){
+  const topic=getTopic('thTopic');if(!topic)return;const style=$('thStyle').value,noText=$('thText').value==='without';
+  text=`AI THUMBNAIL IMAGE PROMPT\n\nCreate a professional YouTube thumbnail, 16:9 landscape, 1280x720 composition.\nSubject/topic: ${topic}\nVisual direction: ${style}.\nComposition: one clear central subject, expressive but realistic facial expression if a person is relevant, strong foreground/background separation, cinematic lighting, crisp details, balanced negative space, high contrast and polished broadcast-quality art direction.\n${noText?'Do not include any text, letters, logos, channel names, watermarks or symbols that resemble branding.':'Include only a short, readable headline relevant to the topic. Use correct spelling; do not add extra words or logos.'}\nAccuracy: depict the topic responsibly; do not fabricate a real person's actions, quotes or events. Avoid distorted faces, extra fingers, clutter and tiny unreadable details.\nOutput: clean, eye-catching, mobile-readable YouTube thumbnail, 16:9.`;
+  setOutput('thumbnail',text);return;
+ }
+ if(kind==='music'){
+  const topic=getTopic('mTopic');if(!topic)return;const lang=$('mLang').value,voice=$('mVoice').value,mood=$('mMood').value,ch=channel().name;
+  text=`ORIGINAL MUSIC GENERATION BRIEF\nProject: ${topic}\nLanguage: ${lang}\nVocal: ${voice}\nMood: ${mood}\nChannel: ${ch}\n\nMUSIC PROMPT\nCreate a fully original ${mood.toLowerCase()} song in ${lang}, performed with ${voice.toLowerCase()}. Use an expressive melody, memorable chorus, polished studio arrangement and clear pronunciation. Build an emotional arc from a gentle intro to a memorable chorus and satisfying outro. Do not imitate a specific living artist or copy any existing song.\n\nLYRICAL STRUCTURE\n[Intro] Establish the emotion and central image.\n[Verse 1] Introduce the story and the singer's feelings about ${topic}.\n[Pre-Chorus] Build anticipation with fresh imagery.\n[Chorus] A simple, memorable original central message.\n[Verse 2] Develop the story with new details; avoid repeating Verse 1.\n[Bridge] Emotional turning point.\n[Final Chorus] Return with a stronger arrangement.\n[Outro] End naturally and memorably.\n\nPRODUCTION NOTES\nTempo: choose to suit the mood. Use original melody and lyrics, clean vocal mix, balanced instrumentation and no unlicensed samples.`;
+  setOutput('music',text);return;
+ }
+ if(kind==='video'){
+  const topic=getTopic('vTopic');if(!topic)return;const count=+$('vCount').value,style=$('vStyle').value;
+  const scenes=Array.from({length:count},(_,i)=>`SCENE ${i+1} — ${i===0?'OPENING':i===count-1?'CLOSING':'STORY DEVELOPMENT'}\nVisual: Show ${topic} through a relevant, coherent ${style.toLowerCase()} visual.\nCamera: Use a deliberate shot size and smooth movement; keep subject continuity.\nLighting: Natural, cinematic and consistent.\nAction: One clear visual action that supports the narration.\nAudio: Voiceover explains the verified point for this section; subtle original/licensed ambience only.`).join('\n\n');
+  text=`VIDEO PRODUCTION PLAN\nTopic: ${topic}\nStyle: ${style}\nScenes: ${count}\nAspect ratio: 16:9 (YouTube landscape)\n\n${scenes}\n\nCONTINUITY RULES\nKeep character appearance, wardrobe, location and color treatment consistent between connected scenes. Avoid generated text in footage; add titles in the editor. Use licensed visuals/music and verify factual depictions before publishing.`;
+  setOutput('video',text);return;
+ }
+}
+function buildGeminiPrompt(kind){
+ const ch=channel().name;
+ if(kind==='script') return `You are a professional YouTube scriptwriter. Create a complete, ready-to-record ${$('sDur').value}-minute voiceover script in ${$('sLang').value}. Channel: ${ch}. Topic: ${$('sTopic').value.trim()}. Style: ${$('sStyle').value}. Include a compelling but accurate hook, natural introduction, detailed spoken narration, smooth transitions, useful context, conclusion and call to action. Do not invent facts, quotes, dates or statistics. If facts are uncertain, clearly mark them for verification. Avoid outline-only answers; write the actual narration. Target approximately ${$('sDur').value==='5'?650:$('sDur').value==='10'?1300:$('sDur').value==='15'?1950:2600} words where appropriate for the selected language and speaking pace.`;
+ if(kind==='seo') return `Create a complete YouTube SEO pack in ${$('seoLang').value} for channel ${ch}. Topic: ${$('seoTopic').value.trim()}. Extra context: ${$('seoExtra').value.trim()||'None'}. Provide 5 compelling accurate titles, a full description, searchable keywords, comma-separated tags, hashtags, and a short pinned comment. Avoid misleading clickbait and unsupported claims.`;
+ if(kind==='thumbnail') return `Write 3 detailed professional AI image-generation prompts for a 16:9 YouTube thumbnail. Topic: ${$('thTopic').value.trim()}. Style: ${$('thStyle').value}. Text setting: ${$('thText').value==='without'?'No text, no logo, no channel name, no watermark':'Use a short readable headline only'}. Make compositions visually distinct, high contrast, mobile readable, accurate and cinematic.`;
+ if(kind==='music') return `Create an original song package. Theme: ${$('mTopic').value.trim()}. Language: ${$('mLang').value}. Vocal: ${$('mVoice').value}. Mood: ${$('mMood').value}. Channel: ${ch}. Write complete original lyrics with sections (intro, verses, chorus, bridge, final chorus, outro), a music-generation prompt and production notes. Keep the lyrical perspective and grammatical gender consistent with the selected vocal. Do not imitate existing songs or artists.`;
+ if(kind==='video') return `Create a detailed video production plan for topic: ${$('vTopic').value.trim()}. Number of scenes: ${$('vCount').value}. Visual style: ${$('vStyle').value}. For every scene give duration, visual prompt, camera movement, action, lighting, voiceover/narration idea, and transition. Keep characters and visual continuity consistent. Use original or properly licensed assets.`;
+ return 'Create a useful YouTube creator resource.';
+}
+async function callGemini(prompt){
+ const response=await fetch('/.netlify/functions/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+ let data={};try{data=await response.json()}catch(e){}
+ if(!response.ok) throw new Error(data.error||`Server error (${response.status})`);
+ if(!data.text) throw new Error('Gemini returned an empty response.');
+ return data.text;
+}
+async function generate(kind){
+ const idMap={script:'sTopic',seo:'seoTopic',thumbnail:'thTopic',music:'mTopic',video:'vTopic'};
+ if(!$(idMap[kind]).value.trim()){toast('Please enter a topic first.');$(idMap[kind]).focus();return;}
+ const button=document.querySelector(`button[onclick="generate('${kind}')"]`);
+ const old=button?button.textContent:'';
+ if(button){button.disabled=true;button.textContent='⏳ Gemini is writing...';}
+ try{
+  const result=await callGemini(buildGeminiPrompt(kind));
+  const labels={script:'Gemini AI Script',seo:'Gemini AI SEO Pack',thumbnail:'Gemini AI Thumbnail Prompts',music:'Gemini AI Music Package',video:'Gemini AI Video Plan'};
+  setOutput(kind,result);toast('Gemini AI generation complete');
+ }catch(err){toast(err.message||'Gemini connection failed');}
+ finally{if(button){button.disabled=false;button.textContent=old;}}
+}
+async function testGemini(){
+ const status=$('aiStatus');status.textContent='Testing...';status.style.background='#8b5cf6';
+ try{const t=await callGemini('Reply with exactly: Gemini connection successful.');status.textContent='Connected';status.style.background='#00a650';toast(t.trim().slice(0,90));}
+ catch(e){status.textContent='Not connected';status.style.background='#b33';toast(e.message||'Connection failed');}
+}
+function copyOutput(id){const value=$(id).textContent;if(!value)return; if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(()=>toast('Copied to clipboard')).catch(()=>fallbackCopy(value))}else fallbackCopy(value)}
+function fallbackCopy(value){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Copy unavailable — select and copy the text')}t.remove()}
+function downloadOutput(id,name){const value=$(id).textContent;if(!value)return;const blob=new Blob([value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`${name}-${Date.now()}.txt`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast('TXT file downloaded')}
+function saveOutput(id,type){const value=$(id).textContent;if(!value)return;const title=type==='Script'?($('sTopic').value.trim()||type):type==='SEO Pack'?($('seoTopic').value.trim()||type):type==='Thumbnail Prompt'?($('thTopic').value.trim()||type):type==='Music Prompt'?($('mTopic').value.trim()||type):($('vTopic').value.trim()||type);addProject({title,type,lang:'See content',desc:value})}
+function addProject(data){projects.unshift({id:Date.now()+Math.random(),...data,channel:activeChannel,date:new Date().toLocaleString(),day:new Date().toLocaleDateString()});persist();renderProjects();toast('Project saved')}
+function createProject(){const title=$('pTitle').value.trim();if(!title){toast('Enter a project title');$('pTitle').focus();return}addProject({title,type:$('pType').value,lang:$('pLang').value,desc:$('pDesc').value.trim()});$('pTitle').value='';$('pDesc').value=''}
+function renderProjects(){const q=$('search').value.trim().toLowerCase();const list=projects.filter(p=>p.channel===activeChannel&&(`${p.title} ${p.type} ${p.desc||''}`).toLowerCase().includes(q));$('projectList').innerHTML=list.length?list.map(p=>`<div class="project"><div style="min-width:0"><h3>${escapeHTML(p.title)}</h3><p>${escapeHTML(p.type)} · ${escapeHTML(p.date||'')}<br>${escapeHTML((p.desc||'').slice(0,115))}${(p.desc||'').length>115?'…':''}</p></div><div class="project-actions"><button data-open="${p.id}">Open</button><button data-del="${p.id}">✕</button></div></div>`).join(''):'<p class="muted" style="padding:8px 16px">No projects found for this channel.</p>';
+ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openProject(b.dataset.open)));document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>deleteProject(b.dataset.del)));updateStats()}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openProject(id){const p=projects.find(x=>String(x.id)===String(id));if(!p)return;const win=window.open('','_blank');if(!win){toast('Popup blocked. Allow popups to open project.');return}win.document.write('<!doctype html><meta charset="utf-8"><title>'+escapeHTML(p.title)+'</title><body style="background:#0a0a1a;color:white;font:16px system-ui;padding:20px"><h2>'+escapeHTML(p.title)+'</h2><p>'+escapeHTML(p.type)+' · '+escapeHTML(p.date||'')+'</p><pre style="white-space:pre-wrap;line-height:1.6;background:#14142e;padding:16px;border-radius:12px">'+escapeHTML(p.desc||'')+'</pre></body>');win.document.close()}
+function deleteProject(id){if(!confirm('Delete this project?'))return;projects=projects.filter(p=>String(p.id)!==String(id));persist();renderProjects();toast('Project deleted')}
+renderChannels();renderProjects();updateStats();
+</script>
+
+<script>
+/* AI Creator Studio V5 PWA support */
+(() => {
+  let installPrompt = null;
+  const installButton = document.getElementById('installBtn');
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    if (installButton) installButton.hidden = false;
+  });
+
+  if (installButton) {
+    installButton.addEventListener('click', async () => {
+      if (!installPrompt) {
+        alert('Chrome menu (⋮) میں Install app یا Add to Home screen کا آپشن چیک کریں۔');
+        return;
+      }
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    if (installButton) installButton.hidden = true;
+    if (typeof toast === 'function') toast('App installed successfully');
+  });
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js')
+        .then(reg => console.log('PWA service worker ready:', reg.scope))
+        .catch(err => console.error('PWA service worker error:', err));
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
